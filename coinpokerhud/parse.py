@@ -3,13 +3,13 @@ import mysql.connector
 coinpokerdb = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="kennythegoat",
+    password="stinkyshoes123",
     database="coinpoker"
 )
 
 cursor = coinpokerdb.cursor()
 
-path = './hands/hand_log_2025-12-31_061321.txt'
+path = './coinpokerhud/hands/hand_log_2026-01-05_024136.txt'
 file = open(path, 'r', encoding='utf-8', errors='replace')
 
 def getHandID(hand):

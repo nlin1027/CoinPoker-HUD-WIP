@@ -15,10 +15,7 @@ PROBES = [
     (0.50, 0.50), (0.55, 0.50), (0.45, 0.50), (0.50, 0.45), (0.50, 0.50), (0.50, 0.55)
 ]
 MODAL_BOX = {
-    "x": 0.328,   # left
-    "y": 0.22,    # top
-    "w": 0.35,
-    "h": 0.15
+    "x": 0.328, "y": 0.22, "w": 0.35,"h": 0.15
 }
 ocr = PaddleOCR(use_angle_cls=False, lang='en')
 
@@ -35,7 +32,7 @@ def getWindow():
 
     return windows
 
-def capture_window(rect):
+def captureWindow(rect):
     left, top, right, bottom = rect
     width = right - left
     height = bottom - top
@@ -52,23 +49,23 @@ def capture_window(rect):
     
     return frame
 
-def looks_like_modal(pixel):
+def checkPixelColor(pixel):
     b, g, r, _ = pixel
     return r == 48 and g == 49 and b == 54
 
-def detect_player_note_modal(frame):
+def checkForPlayerNote(frame):
     h, w, _ = frame.shape
     hits = 0
 
     for px, py in PROBES:
         x = int(w * px)
         y = int(h * py)
-        if looks_like_modal(frame[y, x]):
+        if checkPixelColor(frame[y, x]):
             hits += 1
 
     return hits >= int(len(PROBES) * 0.6)
 
-def crop_modal(frame):
+def cropFrame(frame):
     h, w, _ = frame.shape
 
     x = int(w * MODAL_BOX["x"])
@@ -78,21 +75,20 @@ def crop_modal(frame):
 
     return frame[y:y+mh, x:x+mw]
 
-def ocr_player_name(name_img):
+def OCRPlayerName(name_img):
     result = ocr.predict(name_img)
 
     if not result or len(result) == 0:
         return None
 
-    # Access the recognized text
     rec_texts = result[0].get("rec_texts", [])
     rec_scores = result[0].get("rec_scores", [])
 
     if rec_texts and rec_scores:
-        return rec_texts[0]  # first detected text
+        return rec_texts[0]
     return None
 
-def ocr_loop():
+def OCRLoop():
     while True:
         windows = getWindow()
         if not windows:
@@ -103,12 +99,12 @@ def ocr_loop():
 
         for i in range(len(windows)):
             hwnd, rect = windows[i]
-            frame = capture_window(rect)
+            frame = captureWindow(rect)
 
-            if detect_player_note_modal(frame):
-                modal = crop_modal(frame)
+            if checkForPlayerNote(frame):
+                modal = cropFrame(frame)
                 modal_bgr = cv2.cvtColor(modal, cv2.COLOR_BGRA2BGR)
-                player_name = ocr_player_name(modal_bgr)
+                player_name = OCRPlayerName(modal_bgr)
                 if player_name:
                     players.append(player_name)
         
@@ -117,5 +113,5 @@ def ocr_loop():
         time.sleep(0.5)
 
 if __name__ == "__main__":
-    threading.Thread(target=ocr_loop, daemon=True).start()
+    threading.Thread(target=OCRLoop, daemon=True).start()
     hud.run()

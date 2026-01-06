@@ -5,7 +5,7 @@ import mysql.connector
 coinpokerdb = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="kennythegoat",
+    password="stinkyshoes123",
     database="coinpoker"
 )
 
@@ -22,13 +22,11 @@ class MainWidget(QtWidgets.QWidget):
     
     @QtCore.Slot(list)
     def update_text(self, messages):
-        # Clear old widgets
         while self.layout.count():
             item = self.layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
-
-        # Add new labels
+                
         for msg in messages:
             cursor.execute(
                 "SELECT user FROM users WHERE user = %s",

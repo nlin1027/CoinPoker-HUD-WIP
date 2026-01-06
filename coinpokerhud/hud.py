@@ -1,11 +1,15 @@
 from PySide6 import QtWidgets, QtCore
 import sys
 import mysql.connector
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 coinpokerdb = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="stinkyshoes123",
+    password=os.getenv("dbpassword"),
     database="coinpoker"
 )
 
@@ -26,7 +30,7 @@ class MainWidget(QtWidgets.QWidget):
             item = self.layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
-                
+
         for msg in messages:
             cursor.execute(
                 "SELECT user FROM users WHERE user = %s",

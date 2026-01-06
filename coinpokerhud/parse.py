@@ -1,9 +1,13 @@
 import mysql.connector
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 coinpokerdb = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="stinkyshoes123",
+    password=os.getenv("dbpassword"),
     database="coinpoker"
 )
 
